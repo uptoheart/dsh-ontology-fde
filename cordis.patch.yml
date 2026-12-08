@@ -1,0 +1,7 @@
+# dsh-ontology-fde bundle layer.
+#
+# 依赖 dsh-ontology 底座：服务 dshOntology 就绪后本插件才会 apply。
+# 提供：FDE 交付面板（访谈清单 / 交付驾驶舱）+ /api/agent/* 与访谈数据接口。
+- insert:
+    - id: dsh-ontology-fde
+      name: dsh-ontology-fde

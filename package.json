@@ -1,0 +1,51 @@
+{
+    "name": "dsh-ontology-fde",
+    "version": "1.0.0",
+    "description": "DSH-Ontology-FDE — 基于本体的现场交付智能管理（FDE Agent / 四问访谈 / 决策台账）。",
+    "license": "MIT",
+    "type": "module",
+    "main": "./dist/index.js",
+    "exports": {
+        ".": "./dist/index.js",
+        "./client": "./dist/client.js",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "cordis.patch.yml"
+    ],
+    "dsh": {
+        "bundle": {
+            "patch": "./cordis.patch.yml",
+            "menus": [
+                {
+                    "id": "dsh-ontology-fde",
+                    "label": "FDE 交付",
+                    "icon": "users",
+                    "action": "open-fde-panel"
+                }
+            ]
+        },
+        "client": {
+            "inject": [],
+            "platform": "web"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json && node scripts/wrap-client.mjs && node scripts/build-ui.mjs",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "dsh-ontology": "file:../dsh-ontology"
+    },
+    "peerDependencies": {
+        "@deepseek-ai/cordis": "^4.0.2"
+    },
+    "devDependencies": {
+        "@deepseek-ai/cordis": "^4.0.2",
+        "@types/node": "^22.10.0",
+        "typescript": "^5.6.0",
+        "vitest": "^5.0.4"
+    }
+}

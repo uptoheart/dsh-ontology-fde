@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 现场交付工作台</title>
+<style>
+/* @include: css/core.css */
+/* @include: css/interview.css */
+/* @include: css/agent.css */
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="logo">🧭</span>
+    <span>FDE 现场交付工作台</span>
+    <span class="version">v1.0</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="suite-bar">
+    <label for="suiteSelect" title="选择要交付的客户套件（来自 DSH-Ontology 本体底座）">当前套件:</label>
+    <select id="suiteSelect" title="选择套件后，访谈与驾驶舱都基于该套件计算"></select>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="agent" class="active">交付驾驶舱</button>
+  <button data-tab="interview">访谈清单<span class="tab-count" id="cntInterviews">0</span></button>
+</nav>
+
+<main>
+<!-- @include: pages/agent.html -->
+<!-- @include: pages/interview.html -->
+</main>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* @include: scripts/core.js */
+/* @include: scripts/agent.js */
+/* @include: scripts/interview.js */
+/* @include: scripts/main.js */
+</script>
+
+</body>
+</html>
