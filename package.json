@@ -36,7 +36,8 @@
         "plugin:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-plugin.ps1",
         "plugin:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-plugin.ps1",
         "typecheck": "tsc -p tsconfig.json --noEmit",
-        "test": "vitest run"
+        "test": "vitest run",
+        "dev": "node scripts/dev.mjs"
     },
     "dependencies": {
         "dsh-ontology": "file:../dsh-ontology"
