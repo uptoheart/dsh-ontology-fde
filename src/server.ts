@@ -182,6 +182,13 @@ async function apiListFrameworks(_req: IncomingMessage, res: ServerResponse, _p:
   ok(res, all)
 }
 
+async function apiGetFramework(_req: IncomingMessage, res: ServerResponse, params: Params): Promise<void> {
+  const all = await listFrameworks()
+  const fw = all.find(f => f.frameworkId === params.p1)
+  if (!fw) { sendJson(res, 404, { success: false, message: `framework ${params.p1} not found` }); return }
+  ok(res, fw)
+}
+
 // ─────────────── 交付物导出 ───────────────
 
 async function apiExportPackage(_req: IncomingMessage, res: ServerResponse, params: Params): Promise<void> {
@@ -228,6 +235,7 @@ const routes: RouteDef[] = [
   { method: 'GET', pattern: /^\/api\/flowcharts$/, handler: apiListFlowcharts },
   { method: 'GET', pattern: /^\/api\/flowcharts\/([^/]+)$/, handler: apiGetFlowchart },
   { method: 'GET', pattern: /^\/api\/frameworks$/, handler: apiListFrameworks },
+  { method: 'GET', pattern: /^\/api\/frameworks\/([^/]+)$/, handler: apiGetFramework },
   ...AGENT_ROUTES,
 ]
 

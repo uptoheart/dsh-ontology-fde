@@ -1,6 +1,6 @@
 /* ═══════════ Tab5 访谈清单 ═══════════ */
 #tab-interview { display: none; padding: 0; }
-#tab-interview.active { display: flex; }
+#tab-interview.active { display: flex; flex-direction: row; align-items: stretch; }
 
 /* ───── 左栏 ───── */
 .iv-left {

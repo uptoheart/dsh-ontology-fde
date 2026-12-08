@@ -12,6 +12,9 @@ const fmtTime = (ts) => { try { return new Date(ts).toLocaleString('zh-CN', { ho
 const FLOW_OPS = ['create', 'read', 'update', 'delete', 'approve'];
 const FLOW_OP_LABELS = { create: '新增', read: '查看', update: '修改', delete: '删除', approve: '审批' };
 
+/* 名词轴实体类型（可作为访谈对象）：与底座 shared-types 的 DOMAIN_KINDS 保持一致 */
+const DOMAIN_KINDS = new Set(['AGGREGATE_ROOT', 'ENTITY', 'DATA_DICTIONARY', 'RULE', 'ACTOR', 'ROLE', 'REPORT']);
+
 const state = {
   suites: [],
   currentSuiteId: null,
