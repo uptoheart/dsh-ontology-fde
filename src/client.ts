@@ -156,13 +156,27 @@ function mountLegacy(): () => void {
   const entry = createEntry()
   let placed = false
 
+  const findColumn = (): HTMLElement | undefined => {
+    const selectors = [
+      '[data-pane="sidebar"] [class*="sidebarCol"] .dshDesktopUpstreamSidebar .dshDesktopSidebarSurface',
+      '[data-pane="sidebar"]', '[class*="sidebarCol"]', '[class*="SidebarCol"]',
+      '[class*="sideBar"]', '[class*="SideBar"]', '[class*="leftCol"]',
+    ]
+    for (const sel of selectors) {
+      const el = document.querySelector<HTMLElement>(sel)
+      if (el) return el
+    }
+    return undefined
+  }
+
   const place = (): void => {
     if (document.body.contains(entry)) { placed = true; return }
-    const column = findSidebarColumn()
+    const column = findColumn()
     if (!column) return
-    const first = column.querySelector('[class*="logoRow"], [class*="headerRow"], [class*="topRow"]')
-    const root = first?.parentElement ?? column
-    const anchor = root.querySelector('button')
+    const row = column.querySelector('[class*="logoRow"], [class*="headerRow"], [class*="topRow"], [class*="actionBar"]')
+    const root = row?.parentElement ?? column.firstElementChild ?? column
+    if (!root) return
+    const anchor = root.querySelector('button, [data-dsh-plugin]')
     if (anchor?.nextElementSibling) root.insertBefore(entry, anchor.nextElementSibling)
     else root.appendChild(entry)
     placed = true
@@ -171,7 +185,9 @@ function mountLegacy(): () => void {
   place()
   const observer = new MutationObserver(() => { if (!placed || !document.body.contains(entry)) place() })
   observer.observe(document.body, { childList: true, subtree: true })
-  return () => { observer.disconnect(); entry.remove() }
+  // 兜底：即使没有 DOM 变化，定时重试（和底座一致）
+  const retry = setInterval(() => { if (!placed || !document.body.contains(entry)) place() }, 2000)
+  return () => { clearInterval(retry); observer.disconnect(); entry.remove() }
 }
 
 function mountOfficial(slots: SlotsFace): (() => void) | undefined {
@@ -197,6 +213,9 @@ function mountOfficial(slots: SlotsFace): (() => void) | undefined {
 
 let mounted = false
 
+const PROBE_ROUNDS = 3
+const PROBE_INTERVAL_MS = 350
+
 export function apply(ctx: Context): void {
   if (typeof document === 'undefined' || mounted) return
   mounted = true
@@ -211,9 +230,36 @@ export function apply(ctx: Context): void {
     document.head.appendChild(style)
 
     const ctxRec = ctx as unknown as Record<string, unknown>
+
+    // 先挂载 legacy 条目作为兜底
+    let legacyDisposer: (() => void) | undefined = mountLegacy()
+
+    // 尝试官方路径注册 + 后续轮次升级探测（和底座 mountPanelCompat 对齐）
+    let officialDisposer: (() => void) | undefined
+    let officialActive = false
     const slots = getSlots(ctxRec)
-    const official = slots ? mountOfficial(slots) : undefined
-    const legacy = official ? undefined : mountLegacy()
+
+    const tryOfficial = (): boolean => {
+      if (!slots) return false
+      const d = mountOfficial(slots)
+      if (!d) return false
+      officialDisposer = d
+      officialActive = true
+      if (legacyDisposer) { legacyDisposer(); legacyDisposer = undefined }
+      console.info('[dsh-ontology-fde] → legacy removed (official path active)')
+      return true
+    }
+
+    if (tryOfficial()) console.info('[dsh-ontology-fde] → using OFFICIAL path')
+    else console.info('[dsh-ontology-fde] → using LEGACY path (probing official...)')
+
+    let round = 0
+    const probe = setInterval(() => {
+      if (officialActive) { clearInterval(probe); return }
+      round++
+      if (tryOfficial()) { clearInterval(probe); return }
+      if (round >= PROBE_ROUNDS) clearInterval(probe)
+    }, PROBE_INTERVAL_MS)
 
     const onOther = (event: Event): void => {
       const detail = (event as CustomEvent).detail
@@ -223,8 +269,9 @@ export function apply(ctx: Context): void {
     document.addEventListener(ACTIVATE_EVENT, onOther)
 
     const cleanup = (): void => {
-      official?.()
-      legacy?.()
+      clearInterval(probe)
+      officialDisposer?.()
+      legacyDisposer?.()
       document.removeEventListener(ACTIVATE_EVENT, onOther)
       document.documentElement.removeAttribute(ACTIVE_ATTR)
       mounted = false
